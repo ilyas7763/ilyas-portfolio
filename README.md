@@ -27,3 +27,6 @@ npm run dev
 ## Editing content
 Log in at `/#/admin`. Change your photo link, bio, contact details, skills, experience and projects. Save, then refresh the public page.
 Private repos cannot be pulled automatically, so add them as projects in the admin panel.
+
+## Design v2 (Aurora Glass)
+New admin fields: small tag, hero title and glowing words, hero paragraph, orbiting technologies, and an **app screenshot link** that appears inside the floating phone. Projects can have an optional badge such as LIVE.

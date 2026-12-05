@@ -6,7 +6,12 @@ import { defaultProfile, defaultProjects } from "./defaults";
 
 const FIELDS = [
   ["name", "Full name"],
-  ["headline", "Headline"],
+  ["pill", "Small tag above the title"],
+  ["heroTitle", "Hero title (first part)"],
+  ["heroAccent", "Hero title (glowing part)"],
+  ["headline", "Hero paragraph", "area"],
+  ["techOrbit", "Orbiting technologies, comma separated"],
+  ["appScreenshotUrl", "App screenshot link (shown inside the floating phone)"],
   ["statusLabel", "Status label (e.g. Live in production)"],
   ["statusText", "Status text"],
   ["bio", "Bio", "area"],
@@ -21,7 +26,7 @@ const FIELDS = [
   ["skills", "Skills, one group per line: Group: a, b, c", "area"],
   ["experience", "Experience, one per line: Role | Company | Period | Description", "area"],
 ];
-const emptyProject = { title: "", description: "", tech: "", image: "", link: "" };
+const emptyProject = { title: "", description: "", tech: "", status: "", category: "", image: "", link: "" };
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -114,8 +119,14 @@ export default function Admin() {
         ))}
       </ul>
 
+      <p><button className="btn" onClick={() => window.confirm("Replace ALL saved projects with the default list?") && run(async () => {
+        for (const p of projects) await deleteDoc(doc(db, "projects", p.id));
+        for (let i = 0; i < defaultProjects.length; i++) await addDoc(collection(db, "projects"), { ...defaultProjects[i], order: i });
+        await loadProjects();
+      }, "Projects reset to the default list.")}>Reset to the default list</button></p>
+
       <h3>Add a project</h3>
-      {[["title", "Title"], ["description", "Description"], ["tech", "Tech (e.g. Flutter, Laravel)"], ["image", "Screenshot link"], ["link", "Project or store link"]].map(([k, l]) => (
+      {[["title", "Title"], ["description", "Description"], ["tech", "Tech (e.g. Flutter, Laravel)"], ["status", "Badge (e.g. LIVE or IN PROGRESS, optional)"], ["category", "Section: type tool for Tools and experiments, or leave empty"], ["image", "Screenshot link"], ["link", "Project or store link"]].map(([k, l]) => (
         <label key={k}>{l}<input value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></label>
       ))}
       <button className="btn primary" disabled={!form.title} onClick={() => run(async () => {

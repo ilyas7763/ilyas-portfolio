@@ -1,15 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { doc, getDoc, collection, getDocs } from "firebase/firestore";
-import { motion } from "framer-motion";
 import { db } from "./firebase";
 import { defaultProfile, defaultProjects } from "./defaults";
 import { parseSkills, parseStats, parseExperience } from "./utils";
+import Background from "./Background";
+
+// Smooth scroll (plain #links would clash with the HashRouter)
+const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+function Count({ value }) {
+  const m = /^(\d+)(.*)$/.exec(value);
+  const [n, setN] = useState(m ? 0 : null);
+  useEffect(() => {
+    if (!m) return;
+    const to = +m[1];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(to);
+    let t = 0;
+    const id = setInterval(() => { t++; setN(Math.round(to * Math.min(t / 30, 1))); if (t >= 30) clearInterval(id); }, 30);
+    return () => clearInterval(id);
+  }, [value]);
+  return <>{m ? n + m[2] : value}</>;
+}
 
 export default function Home() {
   const [profile, setProfile] = useState(defaultProfile);
   const [projects, setProjects] = useState(defaultProjects);
   const [repos, setRepos] = useState([]);
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme || "light");
+  const stage = useRef(null);
+  const phone = useRef(null);
 
   useEffect(() => {
     if (!db) return;
@@ -33,17 +51,26 @@ export default function Home() {
       .catch(() => {});
   }, [profile.githubUsername]);
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch {}
-    setTheme(next);
-  };
+  // The phone tilts toward the mouse
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const move = (e) => {
+      if (!stage.current || !phone.current) return;
+      const r = stage.current.getBoundingClientRect();
+      phone.current.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 30 + "deg");
+      phone.current.style.setProperty("--rx", ((e.clientY - r.top) / r.height - 0.5) * -16 + "deg");
+    };
+    addEventListener("mousemove", move);
+    return () => removeEventListener("mousemove", move);
+  }, []);
 
+  const mainProjects = projects.filter((p) => p.category !== "tool");
+  const tools = projects.filter((p) => p.category === "tool");
   const stats = parseStats(profile.stats);
   const skills = parseSkills(profile.skills);
   const jobs = parseExperience(profile.experience);
-  const initials = profile.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const orbit = (profile.techOrbit || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const first = mainProjects[0]?.title || "My app";
   const contacts = [
     profile.email && { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
     profile.phone && { label: "Phone", value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}` },
@@ -54,91 +81,121 @@ export default function Home() {
 
   return (
     <>
-      <header className="nav wrap">
-        <a href="#top" className="brand">{profile.name}</a>
-        <nav>
-          <a href="#work">Work</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <button className="theme" onClick={toggleTheme} aria-label="Switch light or dark theme">
-            {theme === "dark" ? "Light" : "Dark"}
-          </button>
+      <Background />
+      <div className="w">
+        <nav className="nav">
+          <b>{profile.name}</b>
+          <span>
+            <button onClick={() => go("work")}>Work</button>
+            <button onClick={() => go("about")}>About</button>
+            <button onClick={() => go("contact")}>Contact</button>
+          </span>
         </nav>
-      </header>
 
-      <main id="top">
-        <section className="hero wrap">
-          <motion.div className="hero-text" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <h1>{profile.name}</h1>
+        <section className="hero">
+          <div className="rise">
+            <span className="pill">{profile.pill}</span>
+            <h1>{profile.heroTitle} <em>{profile.heroAccent}</em></h1>
             <p className="lead">{profile.headline}</p>
-            <p className="status"><span className="dot" aria-hidden="true" /><span><strong>{profile.statusLabel}.</strong> {profile.statusText}</span></p>
             <div className="cta">
-              <a className="btn primary" href="#work">See my work</a>
-              <a className="btn" href="#contact">Get in touch</a>
+              <button className="btn primary" onClick={() => go("work")}>View projects</button>
+              <button className="btn" onClick={() => go("contact")}>Say hello</button>
             </div>
-          </motion.div>
-          <motion.div className="photo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.15 }}>
-            {profile.photoUrl ? <img src={profile.photoUrl} alt={profile.name} /> : <span>{initials}</span>}
-          </motion.div>
+            <p className="status"><span className="live" />{profile.statusLabel}. {profile.statusText}</p>
+          </div>
+
+          <div className="stage" ref={stage} aria-hidden="true">
+            <div className="orbit o3" /><div className="orbit o2" />
+            <div className="orbit">
+              {orbit.map((t, i) => (
+                <div className="slot" key={t} style={{ "--a": `${(i * 360) / orbit.length}deg` }}><div className="chip">{t}</div></div>
+              ))}
+            </div>
+            <div className="base" />
+            <div className="phone" ref={phone}>
+              <div className="scr">
+                {profile.appScreenshotUrl ? (
+                  <img className="shot" src={profile.appScreenshotUrl} alt="" />
+                ) : (
+                  <>
+                    <h4>{first}</h4><small>Live app preview</small>
+                    <div className="trk"><span className="live2">Live tracking</span><b>Order on the way</b><div className="bar"><i /></div></div>
+                    <div className="item"><i /><div><b>Order #1042</b>Preparing</div></div>
+                    <div className="item"><i /><div><b>Order #1043</b>Out for delivery</div></div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
         </section>
 
         {stats.length > 0 && (
-          <section className="wrap stats" aria-label="Highlights">
+          <section className="stats" aria-label="Highlights">
             {stats.map((s) => (
-              <div key={s.label}><b>{s.value}</b><span>{s.label}</span></div>
+              <div key={s.label}><b><Count value={s.value} /></b><span>{s.label}</span></div>
             ))}
           </section>
         )}
 
-        <section id="work" className="wrap block">
+        <section id="work" className="block">
           <h2>Selected work</h2>
-          <ul className="projects">
-            {projects.map((p, i) => (
-              <li key={p.id || p.title} className={i === 0 ? "project featured" : "project"}>
-                <div className="p-main">
-                  <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
-                  <p>{p.description}</p>
-                </div>
-                <div className="p-side">
-                  <span className="tech">{p.tech}</span>
-                  {p.image && <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />}
-                </div>
+          <ul className="glass">
+            {mainProjects.map((p, i) => (
+              <li key={p.id || p.title} className={i === 0 ? "gc big" : "gc"}>
+                {p.status && <span className={/progress|wip|soon/i.test(p.status) ? "badge wip" : "badge"}>{p.status}</span>}
+                <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
+                <p>{p.description}</p>
+                {p.image && <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />}
+                <div>{(p.tech || "").split(",").map((t) => t.trim()).filter(Boolean).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
               </li>
             ))}
           </ul>
         </section>
 
+        {tools.length > 0 && (
+          <section id="tools" className="block">
+            <h2>Tools and experiments</h2>
+            <p className="muted sect-note">Smaller utilities I build on the side. More on the way.</p>
+            <ul className="glass">
+            {tools.map((p, i) => (
+              <li key={p.id || p.title} className={"gc"}>
+                {p.status && <span className={/progress|wip|soon/i.test(p.status) ? "badge wip" : "badge"}>{p.status}</span>}
+                <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
+                <p>{p.description}</p>
+                {p.image && <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />}
+                <div>{(p.tech || "").split(",").map((t) => t.trim()).filter(Boolean).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+              </li>
+            ))}
+            </ul>
+          </section>
+        )}
+
         {repos.length > 0 && (
-          <section className="wrap block">
+          <section className="block">
             <h2>Public repositories</h2>
             <ul className="repos">
               {repos.map((r) => (
-                <li key={r.id}>
-                  <a href={r.html_url}>{r.name}</a>
-                  <span>{r.description || r.language || ""}</span>
-                </li>
+                <li key={r.id}><a href={r.html_url}>{r.name}</a><span>{r.description || r.language || ""}</span></li>
               ))}
             </ul>
           </section>
         )}
 
-        <section id="about" className="wrap block about">
+        <section id="about" className="block">
           <h2>About</h2>
-          <div className="about-grid">
-            <p className="bio">{profile.bio}</p>
-            <dl className="skills">
-              {skills.map((g) => (
-                <div key={g.group}>
-                  <dt>{g.group}</dt>
-                  <dd>{g.items.join(", ")}</dd>
-                </div>
-              ))}
-            </dl>
+          <p className="bio">{profile.bio}</p>
+          <div className="skills">
+            {skills.map((g) => (
+              <div className="panel" key={g.group}>
+                <h3>{g.group}</h3>
+                <div>{g.items.map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+              </div>
+            ))}
           </div>
           {jobs.length > 0 && (
             <div className="jobs">
               {jobs.map((j) => (
-                <article key={j.role + j.company}>
+                <article className="panel" key={j.role + j.company}>
                   <div><h3>{j.role}</h3><p className="muted">{j.company}{j.period ? `, ${j.period}` : ""}</p></div>
                   <p>{j.description}</p>
                 </article>
@@ -147,25 +204,23 @@ export default function Home() {
           )}
         </section>
 
-        <section id="contact" className="wrap block contact">
-          <h2>Contact</h2>
+        <section id="contact" className="cta-panel">
+          <h2>Let's build something.</h2>
           {contacts.length ? (
-            <ul>
-              {contacts.map((c) => (
-                <li key={c.label}><span>{c.label}</span><a href={c.href}>{c.value}</a></li>
-              ))}
-            </ul>
+            <div className="links">
+              {contacts.map((c) => <a key={c.label} className="btn" href={c.href}>{c.label}: {c.value}</a>)}
+            </div>
           ) : (
             <p className="muted">Contact details are coming soon.</p>
           )}
           {profile.location && <p className="muted">Based in {profile.location}</p>}
         </section>
-      </main>
 
-      <footer className="wrap foot">
-        <span>{new Date().getFullYear()} {profile.name}</span>
-        <a href="#/admin">Admin</a>
-      </footer>
+        <footer className="foot">
+          <span>{new Date().getFullYear()} {profile.name}</span>
+          <a href="#/admin">Admin</a>
+        </footer>
+      </div>
     </>
   );
 }
