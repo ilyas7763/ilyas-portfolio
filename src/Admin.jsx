@@ -6,6 +6,7 @@ import { defaultProfile, defaultProjects } from "./defaults";
 
 const FIELDS = [
   ["name", "Full name"],
+  ["rotatingRoles", "Typing roles under your name, comma separated"],
   ["pill", "Small tag above the title"],
   ["heroTitle", "Hero title (first part)"],
   ["heroAccent", "Hero title (glowing part)"],

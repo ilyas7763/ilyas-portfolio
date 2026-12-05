@@ -2,6 +2,7 @@
 export const defaultProfile = {
   name: "Ilyas Ahmad Khan",
   pill: "4 years experience · Full stack developer",
+  rotatingRoles: "Full Stack Developer, .NET and Laravel Engineer, Flutter and Android Developer, Desktop App Developer",
   heroTitle: "Software that people",
   heroAccent: "love to use.",
   headline: "I build web, mobile and desktop systems with .NET, Laravel, Flutter, Android and Electron, from idea to the app stores.",

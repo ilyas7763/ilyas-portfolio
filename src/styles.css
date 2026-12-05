@@ -24,12 +24,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nav button:hover { opacity: 1; }
 
 /* hero */
-.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: center; padding: 56px 0 40px; }
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: center; padding: 28px 0 40px; }
 .rise { animation: rise 0.9s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.19); font-size: 13px; }
-h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; margin: 20px 0; letter-spacing: -0.035em; }
-h1 em { font-style: normal; background: linear-gradient(100deg, #67e8f9, #c4b5fd, #f9a8d4, #fde68a, #67e8f9); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sh 7s linear infinite; }
+.hero-title { font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.05; margin: 18px 0; letter-spacing: -0.035em; }
+.hero-title em { font-style: normal; background: linear-gradient(100deg, #67e8f9, #c4b5fd, #f9a8d4, #fde68a, #67e8f9); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sh 7s linear infinite; }
 @keyframes sh { to { background-position: 250% 0; } }
 .lead { font-size: 1.2rem; opacity: 0.85; max-width: 29em; margin: 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
@@ -40,6 +40,21 @@ h1 em { font-style: normal; background: linear-gradient(100deg, #67e8f9, #c4b5fd
 .status { display: flex; gap: 10px; align-items: baseline; margin: 26px 0 0; max-width: 36em; font-size: 0.95rem; opacity: 0.85; }
 .live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2dd4bf; transform: translateY(-1px); animation: bl 1.4s infinite; }
 @keyframes bl { 50% { opacity: 0.25; } }
+
+/* big name */
+.namehero { position: relative; padding: 64px 0 8px; }
+.namehero:before { content: ""; position: absolute; left: -6%; top: 6%; width: 62%; height: 80%; background: radial-gradient(circle, rgba(124,58,237,0.38), transparent 65%); filter: blur(40px); z-index: -1; animation: pu 6s ease-in-out infinite; }
+.hello { margin: 0 0 4px; color: #67e8f9; letter-spacing: 0.3em; text-transform: uppercase; font-size: 14px; font-weight: 600; animation: rise 0.8s ease both; }
+.name { display: flex; flex-wrap: wrap; gap: 0 0.22em; margin: 0; font-size: clamp(3rem, 9.2vw, 7.4rem); line-height: 1; letter-spacing: -0.045em; font-weight: 800; filter: drop-shadow(0 0 30px rgba(196,181,253,0.4)); }
+.name span { display: inline-block; padding-bottom: 0.08em; background: linear-gradient(100deg, #fff 0%, #c4b5fd 25%, #67e8f9 50%, #f9a8d4 75%, #fff 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation-name: wordIn, sh; animation-duration: 1s, 8s; animation-delay: calc(var(--i) * 0.18s), 0s; animation-fill-mode: both, none; animation-iteration-count: 1, infinite; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), linear; }
+@keyframes wordIn { from { opacity: 0; transform: translateY(46px) scale(0.96); filter: blur(14px); } }
+.nameline { position: relative; overflow: hidden; height: 3px; max-width: 560px; margin: 20px 0 16px; border-radius: 9px; background: linear-gradient(90deg, #67e8f9, #c4b5fd, #f9a8d4, transparent); transform-origin: left; animation: lineIn 1.3s 0.7s ease both; }
+@keyframes lineIn { from { transform: scaleX(0); } }
+.nameline:after { content: ""; position: absolute; top: 0; bottom: 0; width: 90px; background: linear-gradient(90deg, transparent, #fff, transparent); animation: swp 3.2s linear infinite; }
+@keyframes swp { from { left: -90px; } to { left: 100%; } }
+.roles { margin: 0; min-height: 1.7em; font-size: clamp(1.15rem, 2.4vw, 1.65rem); font-weight: 600; color: #e9d5ff; }
+.caret { display: inline-block; width: 3px; height: 1.1em; margin-left: 4px; vertical-align: -0.15em; background: #67e8f9; animation: bl 1s steps(2) infinite; }
 
 /* orbit + phone */
 .stage { position: relative; height: 580px; perspective: 1100px; }

@@ -22,6 +22,28 @@ function Count({ value }) {
   return <>{m ? n + m[2] : value}</>;
 }
 
+function Roles({ list }) {
+  const [txt, setTxt] = useState(list[0] || "");
+  const key = list.join("|");
+  useEffect(() => {
+    if (!list.length || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTxt(list[0] || ""); return; }
+    let r = 0, c = 0, del = false, t;
+    const tick = () => {
+      const full = list[r];
+      c += del ? -1 : 1;
+      setTxt(full.slice(0, c));
+      let wait = del ? 35 : 70;
+      if (!del && c === full.length) { del = true; wait = 1600; }
+      else if (del && c === 0) { del = false; r = (r + 1) % list.length; wait = 350; }
+      t = setTimeout(tick, wait);
+    };
+    setTxt("");
+    t = setTimeout(tick, 900);
+    return () => clearTimeout(t);
+  }, [key]);
+  return <p className="roles" aria-label={list[0]}>{txt}<span className="caret" aria-hidden="true" /></p>;
+}
+
 export default function Home() {
   const [profile, setProfile] = useState(defaultProfile);
   const [projects, setProjects] = useState(defaultProjects);
@@ -70,6 +92,7 @@ export default function Home() {
   const skills = parseSkills(profile.skills);
   const jobs = parseExperience(profile.experience);
   const orbit = (profile.techOrbit || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const roleList = (profile.rotatingRoles || "").split(",").map((r) => r.trim()).filter(Boolean);
   const first = mainProjects[0]?.title || "My app";
   const contacts = [
     profile.email && { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
@@ -92,10 +115,19 @@ export default function Home() {
           </span>
         </nav>
 
+        <section className="namehero">
+          <p className="hello">Hello, I'm</p>
+          <h1 className="name">
+            {profile.name.split(" ").map((word, i) => <span key={i} style={{ "--i": i }}>{word}</span>)}
+          </h1>
+          <div className="nameline" aria-hidden="true" />
+          <Roles list={roleList} />
+        </section>
+
         <section className="hero">
           <div className="rise">
             <span className="pill">{profile.pill}</span>
-            <h1>{profile.heroTitle} <em>{profile.heroAccent}</em></h1>
+            <h2 className="hero-title">{profile.heroTitle} <em>{profile.heroAccent}</em></h2>
             <p className="lead">{profile.headline}</p>
             <div className="cta">
               <button className="btn primary" onClick={() => go("work")}>View projects</button>
